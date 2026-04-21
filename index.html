@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Chef GPT – Premium AI Kitchen Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 20% 30%, #0b2b1f, #041008);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated background particles */
+        .bg-particle {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-particle span {
+            position: absolute;
+            background: rgba(255, 140, 0, 0.2);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* main container */
+        .chef-premium {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(10, 20, 12, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 56px;
+            border: 1px solid rgba(255, 140, 0, 0.35);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(255, 200, 100, 0.2);
+            overflow: hidden;
+            transition: all 0.4s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* header with animated gradient */
+        .hero {
+            background: linear-gradient(105deg, #ff7e2e 0%, #ff4d00 50%, #d43f00 100%);
+            padding: 32px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,200,0.3) 0%, rgba(255,140,0,0) 70%);
+            animation: shine 8s infinite;
+        }
+        @keyframes shine {
+            0% { transform: translateX(-30%) translateY(-30%); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateX(30%) translateY(30%); opacity: 0; }
+        }
+        .hero-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-text h1 {
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            letter-spacing: -0.5px;
+        }
+        .hero-text h1 i {
+            margin-right: 12px;
+            filter: drop-shadow(0 0 6px gold);
+        }
+        .hero-text p {
+            font-size: 1.1rem;
+            color: #fff3e0;
+            margin-top: 10px;
+            font-weight: 400;
+        }
+        .chef-avatar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 100px;
+            padding: 12px 24px;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .chef-avatar i {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 8px gold);
+        }
+        .chef-avatar span {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* two column layout */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            padding: 32px;
+        }
+        .ingredients-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 40px;
+            padding: 28px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 140, 0, 0.3);
+            transition: transform 0.2s;
+        }
+        .chat-panel {
+            flex: 2;
+            min-width: 340px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 40px;
+            padding: 28px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 140, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 580px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            border-bottom: 2px solid #ff8c00;
+            display: inline-block;
+            padding-bottom: 8px;
+        }
+        .section-title i {
+            font-size: 1.8rem;
+            color: #ffaa44;
+        }
+        .section-title h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffdd99;
+        }
+
+        .ingredient-add {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .ingredient-add input {
+            flex: 1;
+            background: #1e2a1e;
+            border: 1px solid #ff8c00;
+            padding: 14px 18px;
+            border-radius: 60px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .ingredient-add input:focus {
+            outline: none;
+            border-color: #ffcc44;
+            box-shadow: 0 0 12px rgba(255,140,0,0.5);
+        }
+        .ingredient-add button {
+            background: #ff8c00;
+            border: none;
+            padding: 0 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #1e2a1e;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        .ingredient-add button:hover {
+            background: #ffaa33;
+            transform: scale(1.02);
+        }
+
+        .ingredients-badge-container {
+            background: #0f1a0f;
+            border-radius: 28px;
+            padding: 20px;
+            min-height: 160px;
+            margin-bottom: 24px;
+        }
+        .ingredient-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #ff9a44, #ff6a00);
+            color: #1a1a0a;
+            padding: 8px 18px;
+            border-radius: 40px;
+            margin: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .ingredient-badge i {
+            font-size: 0.8rem;
+        }
+        .ingredient-badge:hover {
+            background: #ff5500;
+            transform: scale(1.03);
+        }
+
+        .diet-selector {
+            margin-top: 16px;
+        }
+        .diet-selector select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #1e2a1e;
+            border: 1px solid #ff8c00;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .gen-btn {
+            width: 100%;
+            background: linear-gradient(95deg, #ff8c00, #ff5500);
+            border: none;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+        }
+        .gen-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.4);
+        }
+
+        /* chat area */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 32px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+        .message {
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            word-wrap: break-word;
+        }
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #ff8c00, #ff6600);
+            color: white;
+            border-bottom-right-radius: 8px;
+        }
+        .chef-message {
+            align-self: flex-start;
+            background: #1f2a1f;
+            border-left: 4px solid #ff8c00;
+            color: #f5f0e0;
+            border-bottom-left-radius: 8px;
+        }
+        .recipe-message {
+            background: #0e1a0e;
+            border: 1px solid #ffaa44;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            background: #1e2a1e;
+            border: 1px solid #ff8c00;
+            padding: 14px 18px;
+            border-radius: 60px;
+            color: white;
+            font-size: 0.95rem;
+        }
+        .chat-input-area button {
+            background: #ff8c00;
+            border: none;
+            width: 52px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e2a1e;
+            font-size: 1.2rem;
+        }
+        .chat-input-area button:hover {
+            background: #ffaa33;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e2a1e;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff8c00;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 780px) {
+            .hero-text h1 { font-size: 2.2rem; }
+            .dashboard { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-particle" id="bgParticles"></div>
+<div class="chef-premium">
+    <div class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1><i class="fas fa-robot"></i> Chef GPT</h1>
+                <p>Your AI sous‑chef · Turn ingredients into gourmet</p>
+            </div>
+            <div class="chef-avatar">
+                <i class="fas fa-chef-hat"></i>
+                <span>AI Culinary Master</span>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard">
+        <!-- LEFT: Ingredients -->
+        <div class="ingredients-panel">
+            <div class="section-title">
+                <i class="fas fa-carrot"></i>
+                <h2>Ingredient Vault</h2>
+            </div>
+            <div class="ingredient-add">
+                <input type="text" id="ingredientInput" placeholder="e.g., chicken, garlic, basil ..." autocomplete="off">
+                <button id="addIngredientBtn"><i class="fas fa-plus-circle"></i> Add</button>
+            </div>
+            <div class="ingredients-badge-container" id="ingredientsList">
+                <span style="color:#aaa; font-size:0.85rem;"><i class="fas fa-info-circle"></i> No ingredients yet. Add some!</span>
+            </div>
+            <div class="diet-selector">
+                <select id="dietSelect">
+                    <option value="any">🌍 Any Diet</option>
+                    <option value="vegetarian">🥦 Vegetarian</option>
+                    <option value="vegan">🌱 Vegan</option>
+                    <option value="gluten-free">🚫 Gluten‑Free</option>
+                    <option value="keto">🥑 Keto</option>
+                </select>
+                <button id="generateRecipeBtn" class="gen-btn"><i class="fas fa-magic"></i> Generate AI Recipe</button>
+            </div>
+        </div>
+
+        <!-- RIGHT: Chat + AI -->
+        <div class="chat-panel">
+            <div class="section-title">
+                <i class="fas fa-comment-dots"></i>
+                <h2>Chef’s Kitchen</h2>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message chef-message">
+                    <i class="fas fa-fire"></i> Hello! I'm Chef GPT. Add ingredients to your vault and I'll craft a custom recipe. Or ask me cooking questions!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Ask about substitutions, techniques, or anything food..." autocomplete="off">
+                <button id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- Smart Recipe Database ----------
+    const recipeDB = {
+        chicken: { name: "Golden Herb Roasted Chicken", ingredients: ["chicken","garlic","rosemary","olive oil","salt","pepper"], instructions: "1️⃣ Preheat oven to 200°C.\n2️⃣ Rub chicken with garlic, rosemary, oil, salt, pepper.\n3️⃣ Roast for 45-50 min until golden.\n4️⃣ Rest 10 min before serving. Pair with roasted potatoes.", diet: "any" },
+        tomato: { name: "Sun-dried Tomato Pasta", ingredients: ["tomato","pasta","basil","garlic","olive oil"], instructions: "1️⃣ Cook pasta al dente.\n2️⃣ Sauté garlic, add chopped tomatoes, fresh basil.\n3️⃣ Toss with pasta, drizzle olive oil.\n4️⃣ Top with parmesan or vegan cheese.", diet: "vegetarian" },
+        potato: { name: "Truffle Mashed Potatoes", ingredients: ["potato","garlic","butter","cream","salt"], instructions: "1️⃣ Boil potatoes with garlic.\n2️⃣ Mash with butter, warm cream.\n3️⃣ Season with salt, white pepper.\n4️⃣ Optional: drizzle truffle oil.", diet: "vegetarian" },
+        egg: { name: "Cloud Eggs on Toast", ingredients: ["egg","butter","salt","pepper","toast"], instructions: "1️⃣ Separate egg whites, whip until stiff.\n2️⃣ Pile on toast, make a well for yolk.\n3️⃣ Bake 6 min at 190°C.\n4️⃣ Add yolk, bake 2 more min. Insta-worthy!", diet: "vegetarian" },
+        beef: { name: "Slow Cooked Beef Ragu", ingredients: ["beef","carrot","onion","tomato","broth"], instructions: "1️⃣ Brown beef.\n2️⃣ Sauté onion, carrot, add tomato.\n3️⃣ Add broth, simmer 2.5h until tender.\n4️⃣ Serve over pappardelle.", diet: "any" },
+        fish: { name: "Lemon Dill Salmon", ingredients: ["fish","lemon","dill","garlic","olive oil"], instructions: "1️⃣ Marinate salmon with lemon, dill, garlic, oil.\n2️⃣ Pan-sear skin-side down 4 min.\n3️⃣ Flip, cook 3 min more.\n4️⃣ Serve with asparagus.", diet: "any" },
+        rice: { name: "Vibrant Veggie Fried Rice", ingredients: ["rice","carrot","peas","onion","soy sauce","egg"], instructions: "1️⃣ Cook rice, cool.\n2️⃣ Stir-fry veg, push aside.\n3️⃣ Scramble egg, mix with rice, soy sauce.\n4️⃣ Garnish with green onions.", diet: "vegetarian" },
+        mushroom: { name: "Creamy Wild Mushroom Soup", ingredients: ["mushroom","onion","garlic","cream","broth"], instructions: "1️⃣ Sauté mushrooms, onion, garlic.\n2️⃣ Add broth, simmer 15 min.\n3️⃣ Blend until smooth, stir in cream.\n4️⃣ Garnish with chives.", diet: "vegetarian" },
+        cheese: { name: "Three Cheese Baked Mac", ingredients: ["pasta","cheddar","mozzarella","milk","butter"], instructions: "1️⃣ Make cheese sauce: butter, flour, milk, cheeses.\n2️⃣ Mix with cooked pasta.\n3️⃣ Top with breadcrumbs, bake until bubbly.", diet: "vegetarian" },
+        default: { name: "Chef's Fusion Surprise", ingredients: ["your ingredients","imagination","spices"], instructions: "🔥 Sauté all ingredients with garlic and onion.\n🔥 Add your favorite spices (paprika, cumin, oregano).\n🔥 Simmer with a splash of broth or coconut milk.\n🔥 Taste, adjust, and serve over rice or bread. You're the chef!", diet: "any" }
+    };
+
+    let currentIngredients = [];
+
+    // Find best recipe by keyword matching
+    function findBestRecipe(ingredients, diet) {
+        if(!ingredients.length) return recipeDB.default;
+        let best = null, bestScore = -1;
+        for(let key in recipeDB) {
+            if(key === 'default') continue;
+            let recipe = recipeDB[key];
+            if(diet !== 'any' && recipe.diet !== diet && recipe.diet !== 'any') continue;
+            let score = 0;
+            for(let ing of ingredients) {
+                let lowerIng = ing.toLowerCase();
+                for(let recipeIng of recipe.ingredients) {
+                    if(lowerIng.includes(recipeIng) || recipeIng.includes(lowerIng)) { score++; break; }
+                }
+            }
+            if(score > bestScore) { bestScore = score; best = recipe; }
+        }
+        return best || recipeDB.default;
+    }
+
+    function generateRecipeMarkdown(ingredients, diet) {
+        if(!ingredients.length) return "⚠️ Add some ingredients first! I can't cook with an empty pantry.";
+        const recipe = findBestRecipe(ingredients, diet);
+        let tip = recipe.name === "Chef's Fusion Surprise" ? " ✨ This is an AI original creation based on your unique combo!" : " 🍽️ Classic favorite with a Chef GPT twist.";
+        return `👨‍🍳 **${recipe.name}**${tip}\n\n📌 **Your ingredients:** ${ingredients.join(', ')}\n\n📖 **Method:**\n${recipe.instructions}\n\n💡 *Chef’s note:* Adjust spices to your taste. Enjoy!`;
+    }
+
+    function chatReply(userMsg) {
+        let msg = userMsg.toLowerCase();
+        if(msg.includes("substitute") || msg.includes("replace")) return "🔄 Common swaps: buttermilk = milk+lemon, egg = flax egg (1 tbsp flax + 3 tbsp water), butter = coconut oil or apple sauce. Need a specific one?";
+        if(msg.includes("how to chop")) return "🔪 Master chopping: use a sharp knife, claw grip (tuck fingertips), rock the blade. Practice on onions and carrots!";
+        if(msg.includes("temperature") || msg.includes("temp")) return "🌡️ Safe internal temps: poultry 74°C, beef/steak 63°C (medium), fish 63°C, pork 63°C. Always use a probe!";
+        if(msg.includes("vegan") || msg.includes("vegetarian")) return "🌱 Plant-based power: try tofu, tempeh, jackfruit, lentils. I can veganize almost any recipe – just ask!";
+        if(msg.includes("thank")) return "😊 My pleasure! Come back anytime for more culinary inspiration.";
+        if(msg.includes("hello") || msg.includes("hi")) return "👋 Hello chef! Ready to create something delicious? Add ingredients or ask me anything!";
+        return "🤔 Hmm, interesting. I specialize in recipes from ingredients and cooking tips. Try: 'substitute for buttermilk' or 'how to chop onions'!";
+    }
+
+    // UI Elements
+    const ingredientsContainer = document.getElementById('ingredientsList');
+    const ingredientInput = document.getElementById('ingredientInput');
+    const addBtn = document.getElementById('addIngredientBtn');
+    const generateBtn = document.getElementById('generateRecipeBtn');
+    const dietSelect = document.getElementById('dietSelect');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendChat = document.getElementById('sendChatBtn');
+
+    function updateIngredientsUI() {
+        if(currentIngredients.length === 0) {
+            ingredientsContainer.innerHTML = '<span style="color:#aaa;"><i class="fas fa-info-circle"></i> No ingredients yet. Add some!</span>';
+            return;
+        }
+        ingredientsContainer.innerHTML = '';
+        currentIngredients.forEach((ing, idx) => {
+            const badge = document.createElement('div');
+            badge.className = 'ingredient-badge';
+            badge.innerHTML = `<i class="fas fa-utensils"></i> ${ing} <i class="fas fa-times-circle" style="margin-left:6px; opacity:0.7;"></i>`;
+            badge.onclick = () => {
+                currentIngredients.splice(idx,1);
+                updateIngredientsUI();
+                addChefMessage(`Removed ${ing}. Anything else?`);
+            };
+            ingredientsContainer.appendChild(badge);
+        });
+    }
+
+    function addChefMessage(text, isRecipe = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message chef-message ${isRecipe ? 'recipe-message' : ''}`;
+        if(isRecipe) {
+            msgDiv.style.whiteSpace = 'pre-wrap';
+            msgDiv.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        } else {
+            msgDiv.innerText = text;
+        }
+        chatMessages.appendChild(msgDiv);
+        msgDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function addUserMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message user-message';
+        msgDiv.innerText = text;
+        chatMessages.appendChild(msgDiv);
+        msgDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    addBtn.onclick = () => {
+        let ing = ingredientInput.value.trim();
+        if(ing === "") return;
+        currentIngredients.push(ing);
+        updateIngredientsUI();
+        addChefMessage(`✨ Added ${ing}. Great choice! Want to add more?`);
+        ingredientInput.value = '';
+        ingredientInput.focus();
+    };
+    generateBtn.onclick = () => {
+        if(currentIngredients.length === 0) {
+            addChefMessage("⚠️ No ingredients in vault. Add some first!");
+            return;
+        }
+        const diet = dietSelect.value;
+        const recipeText = generateRecipeMarkdown(currentIngredients, diet);
+        addChefMessage(recipeText, true);
+    };
+    sendChat.onclick = () => {
+        let q = chatInput.value.trim();
+        if(q === "") return;
+        addUserMessage(q);
+        const ans = chatReply(q);
+        addChefMessage(ans);
+        chatInput.value = '';
+        chatInput.focus();
+    };
+    chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendChat.click(); });
+    ingredientInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') addBtn.click(); });
+
+    // floating particles
+    for(let i=0;i<70;i++) {
+        let particle = document.createElement('span');
+        let size = Math.random() * 40 + 10;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = Math.random() * 15 + 10 + 's';
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particle.style.background = `radial-gradient(circle, rgba(255,140,0,0.3), rgba(255,80,0,0.1))`;
+        document.getElementById('bgParticles').appendChild(particle);
+    }
+</script>
+</body>
+</html>
